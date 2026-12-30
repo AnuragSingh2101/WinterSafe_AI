@@ -219,7 +219,7 @@ wintersafe-ai/
 For development, you can run the backend and frontend in separate terminals. The frontend will call the backend at `http://localhost:8000/api/v1/...`.
 
 Alternatively, configure the frontend API base URL:
-- Set `REACT_APP_API_BASE` environment variable or edit `src/components/Dashboard.jsx`
+- Set `VITE_API_BASE` environment variable or edit `src/components/Dashboard.jsx`
 - Default: `http://localhost:8000`
 
 ## API Endpoints
@@ -312,7 +312,7 @@ The `backend/lambda_function.py` provides a standard-library-friendly Lambda han
    - Enable CORS on the Function URL
 
 3. **Configure API base URL:**
-   - Set the frontend `REACT_APP_API_BASE` environment variable to your Function URL
+   - Set the frontend `VITE_API_BASE` environment variable to your Function URL
    - Example: `https://abcd1234.lambda-url.us-east-1.on.aws`
 
 4. **AWS Amplify Hosting (Frontend):**
@@ -320,7 +320,7 @@ The `backend/lambda_function.py` provides a standard-library-friendly Lambda han
    - Build preset: `npm run build` in the root directory
    - Build output directory: (default, or configure for Vite)
    - Environment variables to set in Amplify:
-     - `REACT_APP_API_BASE`: Your Lambda Function URL
+     - `VITE_API_BASE`: Your Lambda Function URL
      - `ENVIRONMENT`: `production`
 
 5. **CORS Configuration:**
@@ -361,7 +361,7 @@ zip -r wintersafe-lambda.zip backend\app backend\lambda_function.py backend\requ
 #   - Build settings:
 #     * Build command: npm run build
 #     * Publish directory: (default Vite dist)
-#   * Set environment variable REACT_APP_API_BASE to the Function URL
+#   * Set environment variable VITE_API_BASE to the Function URL
 
 # 7. Test the deployed API
 #   - Open the frontend URL
@@ -383,7 +383,7 @@ zip -r wintersafe-lambda.zip backend\app backend\lambda_function.py backend\requ
 
 - [ ] **CORS configuration**: 
   - Lambda handler CORS settings match Function URL allowed origins
-  - Frontend REACT_APP_API_BASE matches the Function URL
+  - Frontend VITE_API_BASE matches the Function URL
 
 - [ ] **Input validation**: All API endpoints validate city names and activity profiles
   - No open redirect vulnerabilities

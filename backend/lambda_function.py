@@ -12,11 +12,11 @@ import os
 import sys
 from typing import Any, Dict
 
-# Add the backend app to the path
-sys.path.insert(0, os.path.dirname(os.path.dirname(__file__.replace("lambda_function.py", ""))))
+# Add the backend directory to the path
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from fastapi.testclient import TestClient
-from wintersafe_ai.backend.app.main import app as fastapi_app
+from app.main import app as fastapi_app
 
 # Try to import mangum for proper ASGI-to-Lambda adaptation; fall back to manual handling
 try:

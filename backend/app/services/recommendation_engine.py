@@ -200,9 +200,9 @@ def normalise_weather_discomfort(
             # Above 50% probability, score scales from 50→100
             precipitation_score = round(
                 float(
-                    Decimal(
-                        "50 + ((p - 50) * 50 / 50)"
-                    ).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+                    Decimal(str(50.0 + ((p - 50.0) * 50.0 / 50.0))).quantize(
+                        Decimal("0.1"), rounding=ROUND_HALF_UP
+                    )
                 ),
                 1,
             )
