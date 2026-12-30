@@ -5,7 +5,7 @@ Tests cover environment configuration, CORS, and error handling.
 """
 
 import pytest
-from wintersafe_ai.backend.app.config import (
+from app.config import (
     is_development,
     is_production,
     get_cors_origins,
@@ -29,7 +29,7 @@ class TestConfiguration:
         import os
         os.environ["ENVIRONMENT"] = "production"
         try:
-            from wintersafe_ai.backend.app.config import is_production as ip
+            from app.config import is_production as ip
             assert ip() == True
         finally:
             del os.environ["ENVIRONMENT"]
@@ -44,7 +44,7 @@ class TestConfiguration:
         import os
         os.environ[CORS_ORIGINS_ENV_VAR] = "http://localhost:3000,http://127.0.0.1:3000"
         try:
-            from wintersafe_ai.backend.app.config import get_cors_origins as gco
+            from app.config import get_cors_origins as gco
             origins = gco()
             assert origins == ["http://localhost:3000", "http://127.0.0.1:3000"]
         finally:
@@ -73,7 +73,7 @@ class TestAQIScaleIntegrity:
     def test_never_label_as_cpcb(self):
         """Test that AQI scale is never CPCB."""
         # The config should never produce CPCB scale
-        from wintersafe_ai.backend.app.config import AIR_QUALITY_VARIABLES
+        from app.config import AIR_QUALITY_VARIABLES
 
         # All variables should be WHO/open-meteo, not CPCB
         for var in AIR_QUALITY_VARIABLES:

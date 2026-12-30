@@ -12,7 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 from datetime import datetime
 
-from wintersafe_ai.backend.app.main import create_app, app
+from app.main import create_app, app
 
 client = TestClient(app)
 
@@ -48,7 +48,7 @@ class TestConfig:
 
     def test_config_has_required_attributes(self):
         """Config module should have all required attributes."""
-        from wintersafe_ai.backend.app.config import (
+        from app.config import (
             OPENMETEO_BASE_URL,
             OPENMETEO_GEOCODE_URL,
             OPENMETEO_DEFAULT_TIMEOUT,
@@ -82,7 +82,7 @@ class TestResponseModels:
 
     def test_meta_info_creation(self):
         """MetaInfo should be creatable."""
-        from wintersafe_ai.backend.app.Models.responses import MetaInfo
+        from app.Models.responses import MetaInfo
 
         meta = MetaInfo(source="test", timestamp=datetime.utcnow())
         assert meta.source == "test"
@@ -90,7 +90,7 @@ class TestResponseModels:
 
     def test_aqi_info_creation(self):
         """AQIInfo should be creatable."""
-        from wintersafe_ai.backend.app.Models.responses import AQIInfo
+        from app.Models.responses import AQIInfo
 
         aqi = AQIInfo(aqi=50, pollutant="pm2_5", category="Good", scale="WHO")
         assert aqi.aqi == 50
@@ -100,7 +100,7 @@ class TestResponseModels:
 
     def test_hourly_air_quality_creation(self):
         """HourlyAirQuality should be creatable."""
-        from wintersafe_ai.backend.app.Models.responses import (
+        from app.Models.responses import (
             HourlyAirQuality,
             AirQualityMetrics,
             PollutantConcentration,
@@ -128,7 +128,7 @@ class TestResponseModels:
 
     def test_weather_metric_creation(self):
         """WeatherMetric should be creatable."""
-        from wintersafe_ai.backend.app.Models.responses import WeatherMetric
+        from app.Models.responses import WeatherMetric
 
         metrics = WeatherMetric(temperature=25.0, humidity=60.0, wind_speed=3.5)
         assert metrics.temperature == 25.0
@@ -141,7 +141,7 @@ class TestRecommendationEngineBasics:
 
     def test_normalise_pollutant_risk_with_value(self):
         """Normalise pollutant risk with a normal value."""
-        from wintersafe_ai.backend.app.services.recommendation_engine import (
+        from app.services.recommendation_engine import (
             normalise_pollutant_risk,
         )
 
@@ -153,7 +153,7 @@ class TestRecommendationEngineBasics:
 
     def test_normalise_pollutant_risk_below_guideline(self):
         """Normalise pollutant risk below guideline."""
-        from wintersafe_ai.backend.app.services.recommendation_engine import (
+        from app.services.recommendation_engine import (
             normalise_pollutant_risk,
         )
 
@@ -165,7 +165,7 @@ class TestRecommendationEngineBasics:
 
     def test_normalise_pollutant_risk_above_guideline(self):
         """Normalise pollutant risk above guideline."""
-        from wintersafe_ai.backend.app.services.recommendant_engine import (
+        from app.services.recommendant_engine import (
             normalise_pollutant_risk,
         )
 
@@ -177,11 +177,11 @@ class TestRecommendationEngineBasics:
 
     def test_normalise_weather_discomfort(self):
         """Normalise weather discomfort scores."""
-        from wintersafe_ai.backend.app.services.recommendation_engine import (
+        from app.services.recommendation_engine import (
             normalise_weather_discomfort,
         )
 
-        from wintersafe_ai.backend.app.Models.responses import WeatherMetric
+        from app.Models.responses import WeatherMetric
 
         metrics = WeatherMetric(temperature=35, humidity=80, wind_speed=8, precipitation_probability=70)
         discomfort = normalise_weather_discomfort(metrics)
@@ -193,7 +193,7 @@ class TestRecommendationEngineBasics:
 
     def test_calculate_hourly_suitability_score_missing_data(self):
         """Calculate score when some data is missing - should not crash."""
-        from wintersafe_ai.backend.app.services.recommendation_engine import (
+        from app.services.recommendation_engine import (
             calculate_hourly_suitability_score,
         )
 
@@ -209,7 +209,7 @@ class TestRecommendationEngineBasics:
 
     def test_generate_recommendation_windows_min_score_filter(self):
         """Generate windows filtered by minimum score."""
-        from wintersafe_ai.backend.app.services.recommendation_engine import (
+        from app.services.recommendation_engine import (
             generate_recommendation_windows,
         )
 
@@ -240,7 +240,7 @@ class TestRecommendationEngineBasics:
 
     def test_activity_adjustments(self):
         """Test activity-specific score adjustments."""
-        from wintersafe_ai.backend.app.services.recommendation_engine import (
+        from app.services.recommendation_engine import (
             _get_activity_adjustment,
         )
 
@@ -256,7 +256,7 @@ class TestRecommendationEngineBasics:
 
     def test_generate_recommendation_windows_empty(self):
         """Generate windows from empty data."""
-        from wintersafe_ai.backend.app.services.recommendation_engine import (
+        from app.services.recommendation_engine import (
             generate_recommendation_windows,
         )
 
@@ -273,7 +273,7 @@ class TestAQIScaleCorrectness:
 
     def test_aqi_scale_is_never_cpcb(self):
         """AQI scale should always be WHO or open-metea, never CPCB."""
-        from wintersafe_ai.backend.app.services.air_quality import (
+        from app.services.air_quality import (
             _calculate_aqi_info,
         )
 
@@ -294,7 +294,7 @@ class TestAQIScaleCorrectness:
 
     def test_aqi_scale_identified_in_response(self):
         """Every AQI response should identify the scale."""
-        from wintersafe_ai.backend.app.Models.responses import AQIInfo
+        from app.Models.responses import AQIInfo
 
         # Good AQI
         good = AQIInfo(aqi=45, pollutant="pm2_5", category="Good", scale="WHO")

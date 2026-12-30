@@ -7,13 +7,13 @@ Uses mocked responses to test without actual network calls.
 import pytest
 from datetime import datetime, timezone
 from unittest.mock import patch, AsyncMock
-from wintersafe_ai.backend.app.services.weather import fetch_weather_forecast
+from app.services.weather import fetch_weather_forecast
 
 
 class TestWeather:
     """Test weather service with mocked API responses."""
 
-    @patch("wintersafe_ai.backend.app.services.weather.httpx.AsyncClient")
+    @patch("app.services.weather.httpx.AsyncClient")
     def test_fetch_weather_forecast_success(self, mock_client):
         """Test successful weather forecast fetch."""
         mock_response = AsyncMock()
@@ -46,7 +46,7 @@ class TestWeather:
         assert result[0].metrics.wind_speed == 3.5
         assert result[0].metrics.precipitation_probability == 0
 
-    @patch("wintersafe_ai.backend.app.services.weather.httpx.AsyncClient")
+    @patch("app.services.weather.httpx.AsyncClient")
     def test_fetch_weather_forecast_missing_fields(self, mock_client):
         """Test weather forecast with some fields missing."""
         mock_response = AsyncMock()
@@ -75,7 +75,7 @@ class TestWeather:
         assert result[0].metrics.humidity is None  # Missing, not invented as 0
         assert result[0].metrics.wind_speed is None
 
-    @patch("wintersafe_ai.backend.app.services.weather.httpx.AsyncClient")
+    @patch("app.services.weather.httpx.AsyncClient")
     def test_fetch_weather_forecast_time_alignment(self, mock_client):
         """Test that weather timestamps align with air quality."""
         mock_response = AsyncMock()
@@ -109,7 +109,7 @@ class TestWeather:
         assert result[1].timestamp.hour == 1
         assert result[2].timestamp.hour == 2
 
-    @patch("wintersafe_ai.backend.app.services.weather.httpx.AsyncClient")
+    @patch("app.services.weather.httpx.AsyncClient")
     def test_fetch_weather_forecast_empty(self, mock_client):
         """Test with empty hourly data."""
         mock_response = AsyncMock()

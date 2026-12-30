@@ -5,7 +5,7 @@ Tests the deterministic, template-based response engine.
 """
 
 import pytest
-from wintersafe_ai.backend.app.api.v1.assistant import (
+from app.api.v1.assistant import (
     post_assistant,
     AssistantQuery,
     AssistantAnswer,
@@ -104,7 +104,7 @@ class TestAssistantPostEndpoint:
         # In a real test with the FastAPI TestClient, we'd post to the endpoint
         # For now, test the function directly
         from fastapi.testclient import TestClient
-        from wintersafe_ai.backend.app.main import app
+        from app.main import app
 
         client = TestClient(app)
         response = client.post(
@@ -123,7 +123,7 @@ class TestAssistantPostEndpoint:
     def test_assistant_with_weather_question(self):
         """Assistant handles weather questions."""
         from fastapi.testclient import TestClient
-        from wintersafe_ai.backend.app.main import app
+        from app.main import app
 
         client = TestClient(app)
         response = client.post(
@@ -139,7 +139,7 @@ class TestAssistantPostEndpoint:
     def test_assistant_with_recommendation_question(self):
         """Assistant handles recommendation questions."""
         from fastapi.testclient import TestClient
-        from wintersafe_ai.backend.app.main import app
+        from app.main import app
 
         client = TestClient(app)
         response = client.post(
@@ -155,7 +155,7 @@ class TestAssistantPostEndpoint:
     def test_assistant_no_fabrication(self):
         """Assistant should never fabricate pollutant measurements."""
         from fastapi.testclient import TestClient
-        from wintersafe_ai.backend.app.main import app
+        from app.main import app
 
         client = TestClient(app)
         response = client.post(
@@ -187,7 +187,7 @@ class TestAssistantEdgeCases:
     def test_assistant_unavailable_data(self):
         """Assistant handles unavailable data transparently."""
         from fastapi.testclient import TestClient
-        from wintersafe_ai.backend.app.main import app
+        from app.main import app
 
         client = TestClient(app)
         response = client.post(
@@ -204,7 +204,7 @@ class TestAssistantEdgeCases:
     def test_assistant_medical_safety_guarantee(self):
         """Assistant should never guarantee safety."""
         from fastapi.testclient import TestClient
-        from wintersafe_ai.backend.app.main import app
+        from app.main import app
 
         client = TestClient(app)
         response = client.post(

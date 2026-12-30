@@ -13,7 +13,7 @@ Query parameters:
 
 from fastapi import APIRouter, Query, HTTPException, Request
 from ...services.geocoding import search_city
-from ...services.air_quality import fetch_air_quality
+from ...services.air_quality import fetch_air_quality, _calculate_aqi_info
 from ...services.weather import fetch_weather_forecast
 from ...services.recommendation_engine import (
     calculate_hourly_suitability_score,
@@ -301,167 +301,12 @@ def _build_aqi_info_from_pollutants(
     so2: Optional[float],
     o3: Optional[float],
 ) -> Optional[AQIInfo]:
-    """Build AQI info from pollutant values."""
-    # Reuse the same logic as the air quality service
-    has_data = any(v is not None for v in [pm25, pm10, no2, co, so2, o3])
-
-    if not has_data:
-        return None
-
-    best_aqi = 0
-    best_pollutant = ""
-
-    if pm25 is not None:
-        aqi = _pm25_to_aqi_v2(pm25)
-        if aqi > best_aqi:
-            best_aqi = aqi
-            best_pollutant = "pm2_5"
-
-    if pm10 is not None:
-        aqi = _pm10_to_aqi_v2(pm10)
-        if aqi > best_aqi:
-            best_aqi = aqi
-            best_pollutant = "pm10"
-
-    if no2 is not None:
-        aqi = _no2_to_aqi_v2(no2)
-        if aqi > best_aqi:
-            best_aqi = aqi
-            best_pollutant = "no2"
-
-    if co is not None:
-        co_ppb = co * 1146
-        aqi = _co_ppb_to_aqi_v2(co_ppb)
-        if aqi > best_aqi:
-            best_aqi = aqi
-            best_pollutant = "co"
-
-    if so2 is not None:
-        aqi = _so2_to_aqi_v2(so2)
-        if aqi > best_aqi:
-            best_aqi = aqi
-            best_pollutant = "so2"
-
-    if o3 is not None:
-        aqi = _o3_to_aqi_v2(o3)
-        if aqi > best_aqi:
-            best_aqi = aqi
-            best_pollutant = "o3"
-
-    category, subcategory = _aqi_category_v2(best_aqi)
-
-    return AQIInfo(
-        aqi=best_aqi if best_aqi > 0 else None,
-        pollutant=best_pollutant,
-        category=category,
-        subcategory=subcategory,
-        scale="WHO",
+    """Delegate AQI calculation to the shared air_quality service implementation."""
+    return _calculate_aqi_info(
+        pm25_value=pm25,
+        pm10_value=pm10,
+        no2_value=no2,
+        co_value=co,
+        so2_value=so2,
+        o3_value=o3,
     )
-
-
-# Duplicate helper functions from recommendation_engine to avoid circular imports
-# These are simplified versions for the analysis endpoint
-
-def _pm25_to_aqi_v2(µg_m3: float) -> int:
-    if µg_m3 <= 12.0:
-        return int(round(µg_m3 * 50 / 12.0))
-    elif µg_m3 <= 35.4:
-        return int(round(100 + (µg_m3 - 12.0) * 50 / 23.4))
-    elif µg_m3 <= 55.4:
-        return int(round(200 + (µg_m3 - 35.4) * 100 / 20.0))
-    elif µg_m3 <= 150.4:
-        return int(round(300 + (µg_m3 - 55.4) * 100 / 95.0))
-    elif µg_m3 <= 250.4:
-        return int(round(400 + (µg_m3 - 150.4) * 100 / 100.0))
-    else:
-        return int(round(500 + (µg_m3 - 250.4) * 100 / 150.0))
-
-
-def _pm10_to_aqi_v2(µg_m3: float) -> int:
-    if µg_m3 <= 54.0:
-        return int(round(µg_m3 * 50 / 54.0))
-    elif µg_m3 <= 154.0:
-        return int(round(100 + (µg_m3 - 54.0) * 50 / 100.0))
-    elif µg_m3 <= 254.0:
-        return int(round(200 + (µg_m3 - 154.0) * 100 / 100.0))
-    elif µg_m3 <= 354.0:
-        return int(round(300 + (µg_m3 - 254.0) * 100 / 100.0))
-    elif µg_m3 <= 424.0:
-        return int(round(400 + (µg_m3 - 354.0) * 100 / 70.0))
-    else:
-        return int(round(500 + (µg_m3 - 424.0) * 100 / 120.0))
-
-
-def _no2_to_aqi_v2(µg_m3: float) -> int:
-    if µg_m3 <= 40.0:
-        return int(round(µg_m3 * 50 / 40.0))
-    elif µg_m3 <= 80.0:
-        return int(round(100 + (µg_m3 - 40.0) * 50 / 40.0))
-    elif µg_m3 <= 180.0:
-        return int(round(200 + (µg_m3 - 80.0) * 100 / 100.0))
-    elif µg_m3 <= 280.0:
-        return int(round(300 + (µg_m3 - 180.0) * 100 / 100.0))
-    elif µg_m3 <= 400.0:
-        return int(round(400 + (µg_m3 - 280.0) * 100 / 120.0))
-    else:
-        return int(round(500 + (µg_m3 - 400.0) * 100 / 150.0))
-
-
-def _co_ppb_to_aqi_v2(ppb: float) -> int:
-    if ppb <= 4.4:
-        return int(round(ppb * 50 / 4.4))
-    elif ppb <= 9.4:
-        return int(round(100 + (ppb - 4.4) * 50 / 5.0))
-    elif ppb <= 12.4:
-        return int(round(200 + (ppb - 9.4) * 100 / 3.0))
-    elif ppb <= 15.4:
-        return int(round(300 + (ppb - 12.4) * 100 / 3.0))
-    elif ppb <= 30.4:
-        return int(round(400 + (ppb - 15.4) * 100 / 15.0))
-    else:
-        return int(round(500 + (ppb - 30.4) * 100 / 20.0))
-
-
-def _so2_to_aqi_v2(µg_m3: float) -> int:
-    if µg_m3 <= 40.0:
-        return int(round(µg_m3 * 50 / 40.0))
-    elif µg_m3 <= 80.0:
-        return int(round(100 + (µg_m3 - 40.0) * 50 / 40.0))
-    elif µg_m3 <= 160.0:
-        return int(round(200 + (µg_m3 - 80.0) * 100 / 80.0))
-    elif µg_m3 <= 360.0:
-        return int(round(300 + (µg_m3 - 160.0) * 100 / 200.0))
-    elif µg_m3 <= 648.0:
-        return int(round(400 + (µg_m3 - 360.0) * 100 / 288.0))
-    else:
-        return int(round(500 + (µg_m3 - 648.0) * 100 / 312.0))
-
-
-def _o3_to_aqi_v2(µg_m3: float) -> int:
-    if µg_m3 <= 50.0:
-        return int(round(µg_m3 * 50 / 50.0))
-    elif µg_m3 <= 100.0:
-        return int(round(100 + (µg_m3 - 50.0) * 50 / 50.0))
-    elif µg_m3 <= 160.0:
-        return int(round(200 + (µg_m3 - 100.0) * 100 / 60.0))
-    elif µg_m3 <= 240.0:
-        return int(round(300 + (µg_m3 - 160.0) * 100 / 80.0))
-    elif µg_m3 <= 320.0:
-        return int(round(400 + (µg_m3 - 240.0) * 100 / 80.0))
-    else:
-        return int(round(500 + (µg_m3 - 320.0) * 100 / 80.0))
-
-
-def _aqi_category_v2(aqi: int) -> tuple:
-    if aqi <= 50:
-        return "Good", "Air quality is satisfactory."
-    elif aqi <= 100:
-        return "Satisfactory", "Air quality is acceptable."
-    elif aqi <= 200:
-        return "Moderate", "Breathing discomfort to sensitive people."
-    elif aqi <= 300:
-        return "Poor", "Breathing discomfort to most people."
-    elif aqi <= 400:
-        return "Very Poor", "Respiratory illness on prolonged exposure."
-    else:
-        return "Severe", "Serious risk of health effects. Stay indoors."

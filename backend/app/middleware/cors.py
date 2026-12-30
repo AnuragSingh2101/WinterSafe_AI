@@ -12,11 +12,12 @@ from ..config import get_cors_origins
 def add_cors_middleware(app) -> None:
     """Add CORS middleware to the FastAPI application."""
     origins = get_cors_origins()
+    allow_credentials = origins != ["*"]
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=origins,
-        allow_credentials=True,
+        allow_credentials=allow_credentials,
         allow_methods=["*"],
         allow_headers=["*"],
     )

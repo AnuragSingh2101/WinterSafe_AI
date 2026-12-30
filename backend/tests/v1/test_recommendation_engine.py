@@ -6,7 +6,7 @@ Tests the transparent, rule-based scoring algorithm.
 
 import pytest
 from datetime import datetime
-from wintersafe_ai.backend.app.services.recommendation_engine import (
+from app.services.recommendation_engine import (
     normalise_pollutant_risk,
     normalise_weather_discomfort,
     calculate_hourly_suitability_score,
@@ -55,7 +55,7 @@ class TestPollutantRiskNormalisation:
 
     def test_pm25_none(self):
         """PM2.5 None value returns None score."""
-        from wintersafe_ai.backend.app.Models.responses import PollutantRiskScore
+        from app.Models.responses import PollutantRiskScore
 
         score, category = normalise_pollutant_risk(
             value=None, guideline=15.0, pollutant="pm25"
@@ -109,7 +109,7 @@ class TestWeatherDiscomfortNormalisation:
 
     def test_weather_discomfort_all_none(self):
         """All weather metrics None → all scores None."""
-        from wintersafe_ai.backend.app.Models.responses import WeatherMetric
+        from app.Models.responses import WeatherMetric
 
         metrics = WeatherMetric(temperature=None, humidity=None, wind_speed=None)
         discomfort = normalise_weather_discomfort(metrics)
@@ -121,7 +121,7 @@ class TestWeatherDiscomfortNormalisation:
 
     def test_weather_discomfort_optimal(self):
         """Optimal weather → low discomfort scores."""
-        from wintersafe_ai.backend.app.Models.responses import WeatherMetric
+        from app.Models.responses import WeatherMetric
 
         metrics = WeatherMetric(temperature=25, humidity=50, wind_speed=2, precipitation_probability=0)
         discomfort = normalise_weather_discomfort(metrics)
@@ -137,7 +137,7 @@ class TestWeatherDiscomfortNormalisation:
 
     def test_weather_discomfort_extreme_heat(self):
         """Extreme heat → high temperature score."""
-        from wintersafe_ai.backend.app.Models.responses import WeatherMetric
+        from app.Models.responses import WeatherMetric
 
         metrics = WeatherMetric(temperature=45, humidity=50, wind_speed=2, precipitation_probability=0)
         discomfort = normalise_weather_discomfort(metrics)
@@ -146,7 +146,7 @@ class TestWeatherDiscomfortNormalisation:
 
     def test_weather_discomfort_high_humidity(self):
         """High humidity → high humidity score."""
-        from wintersafe_ai.backend.app.Models.responses import WeatherMetric
+        from app.Models.responses import WeatherMetric
 
         metrics = WeatherMetric(temperature=25, humidity=90, wind_speed=2, precipitation_probability=0)
         discomfort = normalise_weather_discomfort(metrics)
@@ -155,7 +155,7 @@ class TestWeatherDiscomfortNormalisation:
 
     def test_weather_discomfort_high_wind(self):
         """High wind → high wind score."""
-        from wintersafe_ai.backend.app.Models.responses import WeatherMetric
+        from app.Models.responses import WeatherMetric
 
         metrics = WeatherMetric(temperature=25, humidity=50, wind_speed=10, precipitation_probability=0)
         discomfort = normalise_weather_discomfort(metrics)
@@ -164,7 +164,7 @@ class TestWeatherDiscomfortNormalisation:
 
     def test_weather_discomfort_high_precip_prob(self):
         """High precipitation probability → high score."""
-        from wintersafe_ai.backend.app.Models.responses import WeatherMetric
+        from app.Models.responses import WeatherMetric
 
         metrics = WeatherMetric(
             temperature=25, humidity=50, wind_speed=2, precipitation_probability=80
@@ -179,7 +179,7 @@ class TestSuitabilityScoring:
 
     def test_suitability_score_range(self):
         """Suitability score should be between 0 and 100."""
-        from wintersafe_ai.backend.app.Models.responses import AQIInfo
+        from app.Models.responses import AQIInfo
 
         result = calculate_hourly_suitability_score(
             aqi_info=AQIInfo(aqi=50, pollutant="pm2_5", category="Good", scale="WHO"),
@@ -196,7 +196,7 @@ class TestSuitabilityScoring:
 
     def test_suitability_with_good_data(self):
         """Suitability with good air quality and good weather."""
-        from wintersafe_ai.backend.app.Models.responses import AQIInfo
+        from app.Models.responses import AQIInfo
 
         result = calculate_hourly_suitability_score(
             aqi_info=AQIInfo(aqi=30, pollutant="pm2_5", category="Good", scale="WHO"),
@@ -215,7 +215,7 @@ class TestSuitabilityScoring:
 
     def test_suitability_dominant_pollutant(self):
         """Test that dominant pollutant risk is reported."""
-        from wintersafe_ai.backend.app.Models.responses import AQIInfo
+        from app.Models.responses import AQIInfo
 
         result = calculate_hourly_suitability_score(
             aqi_info=AQIInfo(aqi=150, pollutant="pm2_5", category="Poor", scale="WHO"),
@@ -236,7 +236,7 @@ class TestSuitabilityScoring:
 
     def test_suitability_no_pollutant_data(self):
         """Suitability score when no pollutant data available."""
-        from wintersafe_ai.backend.app.Models.responses import AQIInfo
+        from app.Models.responses import AQIInfo
 
         result = calculate_hourly_suitability_score(
             aqi_info=None,
@@ -321,7 +321,7 @@ class TestRecommendationWindows:
 
     def test_reasons_built_for_high_pollutant(self):
         """Reasons include pollutant risk info."""
-        from wintersafe_ai.backend.app.Models.responses import AQIInfo
+        from app.Models.responses import AQIInfo
 
         result = calculate_hourly_suitability_score(
             aqi_info=AQIInfo(aqi=180, pollutant="pm2_5", category="Poor", scale="WHO"),
@@ -345,7 +345,7 @@ class TestEqualScores:
 
     def test_equal_scores_sorted_by_timestamp(self):
         """Equal scores should be sorted by timestamp (earliest first)."""
-        from wintersafe_ai.backend.app.services.recommendation_engine import (
+        from app.services.recommendation_engine import (
             generate_recommendation_windows,
         )
 
@@ -389,7 +389,7 @@ class TestMissingVariables:
 
     def test_missing_pollutant_readings(self):
         """Test scoring when pollutants are missing."""
-        from wintersafe_ai.backend.app.Models.responses import AQIInfo
+        from app.Models.responses import AQIInfo
 
         result = calculate_hourly_suitability_score(
             aqi_info=None,
@@ -403,7 +403,7 @@ class TestMissingVariables:
 
     def test_missing_weather_readings(self):
         """Test scoring when weather data is missing."""
-        from wintersafe_ai.backend.app.Models.responses import AQIInfo
+        from app.Models.responses import AQIInfo
 
         # Only AQI data, no weather
         result = calculate_hourly_suitability_score(

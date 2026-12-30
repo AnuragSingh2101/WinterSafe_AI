@@ -7,13 +7,13 @@ Uses mocked responses to test without actual network calls.
 import pytest
 from datetime import datetime, timezone
 from unittest.mock import patch, AsyncMock
-from wintersafe_ai.backend.app.services.air_quality import fetch_air_quality
+from app.services.air_quality import fetch_air_quality
 
 
 class TestAirQuality:
     """Test air quality service with mocked API responses."""
 
-    @patch("wintersafe_ai.backend.app.services.air_quality.httpx.AsyncClient")
+    @patch("app.services.air_quality.httpx.AsyncClient")
     def test_fetch_air_quality_success(self, mock_client):
         """Test successful air quality fetch."""
         mock_response = AsyncMock()
@@ -49,7 +49,7 @@ class TestAirQuality:
         assert result[0].aqi_info is not None
         assert result[0].aqi_info.aqi is not None
 
-    @patch("wintersafe_ai.backend.app.services.air_quality.httpx.AsyncClient")
+    @patch("app.services.air_quality.httpx.AsyncClient")
     def test_fetch_air_quality_missing_pollutants(self, mock_client):
         """Test air quality with some pollutants missing."""
         mock_response = AsyncMock()
@@ -80,7 +80,7 @@ class TestAirQuality:
         assert result[0].pollutants.pm10 is None  # Missing, not invented
         assert result[0].pollutants.no2 is None
 
-    @patch("wintersafe_ai.backend.app.services.air_quality.httpx.AsyncClient")
+    @patch("app.services.air_quality.httpx.AsyncClient")
     def test_fetch_air_quality_handles_nan(self, mock_client):
         """Test handling of NaN/null values in API response."""
         mock_response = AsyncMock()
@@ -110,7 +110,7 @@ class TestAirQuality:
         # pm25 should be None when the value is None
         assert result[0].pollutants.pm25.value is None
 
-    @patch("wintersafe_ai.backend.app.services.air_quality.httpx.AsyncClient")
+    @patch("app.services.air_quality.httpx.AsyncClient")
     def test_fetch_air_quality_aqi_calculation(self, mock_client):
         """Test that AQI is calculated and included."""
         mock_response = AsyncMock()
@@ -146,7 +146,7 @@ class TestAirQuality:
 class TestAirQualityEdgeCases:
     """Test edge cases in air quality service."""
 
-    @patch("wintersafe_ai.backend.app.services.air_quality.httpx.AsyncClient")
+    @patch("app.services.air_quality.httpx.AsyncClient")
     def test_fetch_air_quality_empty_results(self, mock_client):
         """Test with empty hourly data."""
         mock_response = AsyncMock()
@@ -173,7 +173,7 @@ class TestAirQualityEdgeCases:
         result = fetch_air_quality(latitude=28.7041, longitude=77.1025)
         assert len(result) == 0
 
-    @patch("wintersafe_ai.backend.app.services.air_quality.httpx.AsyncClient")
+    @patch("app.services.air_quality.httpx.AsyncClient")
     def test_fetch_air_quality_time_alignment(self, mock_client):
         """Test that timestamps are properly aligned."""
         mock_response = AsyncMock()
