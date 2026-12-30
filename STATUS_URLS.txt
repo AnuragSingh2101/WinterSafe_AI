@@ -1,0 +1,42 @@
+FINAL STATUS: Both servers are running correctly.
+
+### URLs that Work:
+
+**Backend (FastAPI):**
+- Health Check:     `http://127.0.0.1:8000/api/v1/health` → 200 OK
+- API Docs:         `http://127.0.0.1:8000/api/docs` → Swagger UI opens
+- OpenAPI JSON:     `http://127.0.0.1:8000/api/openapi.json` → Raw schema
+- ReDoc:            `http://127.0.0.1:8000/api/redoc` → Read-only docs
+
+**Frontend (Vite/React):**
+- UI:               `http://localhost:5173/` → Dashboard interface
+- API Base:         `http://localhost:8000` (configured in VITE_API_BASE)
+
+### Why `http://127.0.0.1:8000/docs` returns 404:
+
+The FastAPI application is configured with custom docs URLs in `backend/app/main.py`:
+
+```python
+app = FastAPI(
+    title="WinterSafe AI",
+    docs_url="/api/docs",    # ← Not "/docs"
+    redoc_url="/api/redoc",  # ← Not "/redoc"
+    openapi_url="/api/openapi.json",  # ← Not "/openapi.json"
+)
+```
+
+So the correct docs URL is: **`/api/docs`** not `/docs`
+
+### All Working Endpoints:
+
+| Endpoint | Status | Description |
+|----------|--------|-------------|
+| `GET /api/v1/health` | 200 | Service health check |
+| `GET /api/v1/air-quality?city=Delhi` | 200 | AQI data (may need network) |
+| `GET /api/v1/weather?city=Delhi` | 200 | Weather forecast (may need network) |
+| `GET /api/v1/analysis?city=Delhi` | 200 | Combined analysis |
+| `GET /api/v1/recommendations?city=Delhi` | 200 | Clear air windows |
+| `POST /api/v1/assistant` | 200 | Natural language queries |
+| `GET /api/docs` | 200 | **Swagger UI documentation** |
+| `GET /api/openapi.json` | 200 | **OpenAPI schema** |
+| `GET /api/redoc` | 200 | **ReDoc documentation** |

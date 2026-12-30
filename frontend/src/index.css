@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink-night: #0d1417;
+  --ink-slate: #141d21;
+  --ink-rule-dark: rgba(235, 240, 242, 0.14);
+  --ink-text-dark: #eef2f3;
+  --ink-muted-dark: #8fa0a7;
+
+  --paper-bg: #f4f2ee;
+  --paper-elevated: #faf9f6;
+  --paper-rule: #d8d3c9;
+  --paper-text: #161819;
+  --paper-secondary: #4a4f52;
+  --paper-muted: #6c706b;
+
+  --accent-teal: #1d6f7a;
+  --accent-teal-bright: #5fb0bb;
+  --signal-good: #3d8b63;
+  --signal-mod: #b8842a;
+  --signal-poor: #b85042;
+  --signal-severe: #922d3f;
+}
+
+@layer base {
+  html {
+    background-color: var(--paper-bg);
+    color: var(--paper-text);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--paper-bg);
+    color: var(--paper-text);
+  }
+}
+
+.font-editorial {
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural grid lines for dark atmospheric band */
+.atmospheric-surface {
+  background-color: var(--ink-night);
+  background-image: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px
+  );
+  background-size: 96px 100%;
+}
+
+/* Controls on dark surface */
+.dark-input {
+  height: 44px;
+  padding: 0 14px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(235, 240, 242, 0.22);
+  border-radius: 2px;
+  color: var(--ink-text-dark);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.dark-input::placeholder {
+  color: #7c8e96;
+}
+
+.dark-input:focus {
+  border-color: var(--accent-teal-bright);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark-btn-primary {
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 2px;
+  border: 1px solid #eef2f3;
+  background-color: #eef2f3;
+  color: #0d1417;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.dark-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-teal-bright);
+  border-color: var(--accent-teal-bright);
+  color: #081013;
+}
+
+.dark-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Smooth entrance reveal that always finishes at opacity: 1 */
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal {
+  animation: riseIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
