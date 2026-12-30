@@ -1,0 +1,8 @@
+# WinterSafe AI - Production Lambda Runtime Dependencies
+# Target: AWS Lambda Python 3.12 (Linux x86_64)
+# Excludes test/dev tools (pytest, pytest-asyncio, pip-audit)
+
+fastapi==0.109.0
+httpx==0.27.0
+python-dotenv==1.0.1
+mangum==0.17.0
