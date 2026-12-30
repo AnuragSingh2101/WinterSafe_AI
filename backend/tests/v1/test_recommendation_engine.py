@@ -145,22 +145,22 @@ class TestWeatherDiscomfortNormalisation:
         assert discomfort.temperature_score > 50  # Well above optimal
 
     def test_weather_discomfort_high_humidity(self):
-        """High humidity → high humidity score."""
+        """High humidity (90% vs 60% optimal at 1.5 pts/%) scores 45.0."""
         from app.Models.responses import WeatherMetric
 
         metrics = WeatherMetric(temperature=25, humidity=90, wind_speed=2, precipitation_probability=0)
         discomfort = normalise_weather_discomfort(metrics)
 
-        assert discomfort.humidity_score > 50
+        assert discomfort.humidity_score == 45.0
 
     def test_weather_discomfort_high_wind(self):
-        """High wind → high wind score."""
+        """High wind (10 m/s vs 5 m/s optimal at 10 pts/(m/s)) scores 50.0."""
         from app.Models.responses import WeatherMetric
 
         metrics = WeatherMetric(temperature=25, humidity=50, wind_speed=10, precipitation_probability=0)
         discomfort = normalise_weather_discomfort(metrics)
 
-        assert discomfort.wind_score > 50
+        assert discomfort.wind_score == 50.0
 
     def test_weather_discomfort_high_precip_prob(self):
         """High precipitation probability → high score."""

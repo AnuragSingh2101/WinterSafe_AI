@@ -53,7 +53,7 @@ async def fetch_air_quality(
     params = {
         "latitude": latitude,
         "longitude": longitude,
-        "hourly": "pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone",
+        "hourly": "pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,us_aqi",
         "timezone": timezone,
         "forecast_days": 5,
     }
@@ -92,6 +92,7 @@ def _parse_air_quality_response(
     co_values = hourly.get("carbon_monoxide", [])
     so2_values = hourly.get("sulphur_dioxide", [])
     o3_values = hourly.get("ozone", [])
+    us_aqi_values = hourly.get("us_aqi", [])
 
     # Remove NaN/missing values and align by index
     hourly_data = []
@@ -172,15 +173,32 @@ def _parse_air_quality_response(
             else None
         )
 
-        # Build AQI info for this hour
-        aqi_info = _calculate_aqi_info(
-            pm25_value=pm25.value,
-            pm10_value=pm10.value,
-            no2_value=no2.value,
-            co_value=co.value,
-            so2_value=so2.value,
-            o3_value=o3.value,
-        )
+        # Prefer provider-supplied Open-Meteo US AQI when available (never fabricate missing values)
+        provider_us_aqi = None
+        if i < len(us_aqi_values) and us_aqi_values[i] is not None:
+            try:
+                provider_us_aqi = int(round(float(us_aqi_values[i])))
+            except (ValueError, TypeError):
+                provider_us_aqi = None
+
+        if provider_us_aqi is not None:
+            category, subcategory = _us_aqi_category(provider_us_aqi)
+            aqi_info = AQIInfo(
+                aqi=provider_us_aqi,
+                pollutant="us_aqi",
+                category=category,
+                subcategory=subcategory,
+                scale="US AQI",
+            )
+        else:
+            aqi_info = _calculate_aqi_info(
+                pm25_value=pm25.value if pm25 else None,
+                pm10_value=pm10.value if pm10 else None,
+                no2_value=no2.value if no2 else None,
+                co_value=co.value if co else None,
+                so2_value=so2.value if so2 else None,
+                o3_value=o3.value if o3 else None,
+            )
 
         # Build metrics object — only include pollutants with actual values
         pollutants = AirQualityMetrics(
@@ -379,6 +397,22 @@ def _o3_to_aqi(µg_m3: float) -> int:
         return int(round(400 + (µg_m3 - 240.0) * 100 / 80.0))
     else:
         return int(round(500 + (µg_m3 - 320.0) * 100 / 80.0))
+
+
+def _us_aqi_category(aqi: int) -> tuple:
+    """Return (category, subcategory) for an Open-Meteo US AQI value."""
+    if aqi <= 50:
+        return "Good", "Air quality is satisfactory."
+    elif aqi <= 100:
+        return "Moderate", "Air quality is acceptable."
+    elif aqi <= 150:
+        return "Unhealthy for Sensitive Groups", "Sensitive groups may experience effects."
+    elif aqi <= 200:
+        return "Unhealthy", "Everyone may begin to experience health effects."
+    elif aqi <= 300:
+        return "Very Unhealthy", "Health alert: elevated risk for everyone."
+    else:
+        return "Hazardous", "Emergency conditions: avoid outdoor exertion."
 
 
 def _aqi_category(aqi: int) -> tuple:

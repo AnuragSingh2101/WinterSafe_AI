@@ -47,7 +47,7 @@ def _load_env_file() -> None:
 
 class AssistantQuery(BaseModel):
     """User query for the WinterSafe AI assistant."""
-    question: str = Field(..., description="Natural language question about environmental data")
+    question: str = Field(..., min_length=1, max_length=500, description="Natural language question about environmental data")
     activity: Optional[str] = Field(
         "general",
         description="Activity profile: walking, jogging, cycling, general",
@@ -146,10 +146,11 @@ async def _ask_gemini(
 
     prompt = (
         "You are WinterSafe AI, a concise, factual environmental assistant. "
-        "Answer the user's question using ONLY the live environmental snapshot below. "
+        "Answer the user's question using ONLY the Open-Meteo model forecast snapshot below. "
+        "Do not describe model forecasts as live physical sensor measurements. "
         "Do not invent pollutant numbers. If data is missing, say so clearly. "
         "Keep the reply under 4 short sentences and remind the user briefly that "
-        "scores are comparative planning aids, not medical advice.\n\n"
+        "scores are heuristic planning aids, not medical advice.\n\n"
         f"Activity profile: {activity}\n"
         f"Live snapshot: {data_available}\n\n"
         f"User question: {question}"

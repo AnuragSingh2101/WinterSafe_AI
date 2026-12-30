@@ -112,7 +112,7 @@ export const CityMonograph = ({
           <div className="mb-2 flex flex-wrap items-center gap-3 font-mono-num text-[11px] text-[#8fa0a7]">
             {coordText && <span>{coordText}</span>}
             {coordText && <span className="text-white/20">·</span>}
-            <span>{scale || "WHO approximate"} scale</span>
+            <span>{scale || "US AQI"} · Open-Meteo model forecast</span>
           </div>
           <h1 className="font-editorial text-[56px] leading-[0.95] tracking-[-0.02em] text-[#eef2f3] sm:text-[72px] lg:text-[84px]">
             {location}

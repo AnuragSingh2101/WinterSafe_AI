@@ -27,6 +27,7 @@ export const Dashboard = () => {
   const [question, setQuestion] = useState("");
   const [assistantLoading, setAssistantLoading] = useState(false);
   const [assistantReply, setAssistantReply] = useState(null);
+  const [assistantProvider, setAssistantProvider] = useState(null);
 
   const fetchData = async (cityName, selectedActivity = activity) => {
     const trimmed = cityName.trim();
@@ -102,10 +103,12 @@ export const Dashboard = () => {
         context,
       });
       setAssistantReply(res.data?.answer || "No response received.");
+      setAssistantProvider(res.data?.provider || "template");
     } catch {
       setAssistantReply(
         "Assistant is unavailable right now. Please confirm the backend is running."
       );
+      setAssistantProvider(null);
     } finally {
       setAssistantLoading(false);
     }
@@ -320,9 +323,16 @@ export const Dashboard = () => {
               </form>
 
               {assistantReply && (
-                <p className="mt-4 border-l border-[#5fb0bb] pl-4 text-[13px] leading-relaxed text-[#c6d2d7]">
-                  {assistantReply}
-                </p>
+                <div className="mt-4 border-l border-[#5fb0bb] pl-4">
+                  <p className="font-mono-num mb-1 text-[10px] uppercase tracking-wider text-[#5fb0bb]">
+                    {assistantProvider === "gemini"
+                      ? "Response via Gemini API"
+                      : "Response via deterministic template engine"}
+                  </p>
+                  <p className="text-[13px] leading-relaxed text-[#c6d2d7]">
+                    {assistantReply}
+                  </p>
+                </div>
               )}
             </div>
           </div>

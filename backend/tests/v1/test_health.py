@@ -165,7 +165,7 @@ class TestRecommendationEngineBasics:
 
     def test_normalise_pollutant_risk_above_guideline(self):
         """Normalise pollutant risk above guideline."""
-        from app.services.recommendant_engine import (
+        from app.services.recommendation_engine import (
             normalise_pollutant_risk,
         )
 
@@ -279,11 +279,11 @@ class TestAQIScaleCorrectness:
 
         aqi = _calculate_aqi_info(
             pm25_value=35.0,
-            pm10=None,
-            no2=None,
-            co=None,
-            so2=None,
-            o3=None,
+            pm10_value=None,
+            no2_value=None,
+            co_value=None,
+            so2_value=None,
+            o3_value=None,
         )
 
         # Scale should be "WHO", never "CPCB"

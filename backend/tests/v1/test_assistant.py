@@ -64,15 +64,17 @@ class TestAssistantQueryModel:
         assert query.activity == "walking"
 
     def test_valid_query_no_activity(self):
-        """Query without activity should be accepted."""
+        """Query without activity defaults to general."""
         query = AssistantQuery(question="What is the air quality?")
         assert query.question == "What is the air quality?"
-        assert query.activity is None
+        assert query.activity == "general"
 
     def test_empty_question(self):
-        """Empty question should be handled."""
-        query = AssistantQuery(question="", activity="general")
-        assert query.question == ""
+        """Empty question should be rejected by Pydantic validation."""
+        from pydantic import ValidationError
+
+        with pytest.raises(ValidationError):
+            AssistantQuery(question="", activity="general")
 
 
 class TestAssistantResponseModel:

@@ -34,8 +34,9 @@ class TestConfiguration:
         finally:
             del os.environ["ENVIRONMENT"]
 
-    def test_get_cors_origins_default(self):
-        """CORS origins default to wildcard."""
+    def test_get_cors_origins_default(self, monkeypatch):
+        """CORS origins default to wildcard when env var is unset."""
+        monkeypatch.delenv(CORS_ORIGINS_ENV_VAR, raising=False)
         origins = get_cors_origins()
         assert origins == ["*"]
 

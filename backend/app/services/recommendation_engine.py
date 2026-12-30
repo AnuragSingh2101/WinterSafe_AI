@@ -193,21 +193,34 @@ def normalise_weather_discomfort(
         else:
             wind_score = 0.0  # Within optimal range
 
-    # Precipitation probability discomfort
+    # Precipitation probability discomfort (validated/clamped to 0–100)
     if metrics.precipitation_probability is not None:
-        p = metrics.precipitation_probability
-        if p >= PRECIPITATION_RISK_THRESHOLD:
-            # Above 50% probability, score scales from 50→100
-            precipitation_score = round(
-                float(
-                    Decimal(str(50.0 + ((p - 50.0) * 50.0 / 50.0))).quantize(
-                        Decimal("0.1"), rounding=ROUND_HALF_UP
+        try:
+            p = float(metrics.precipitation_probability)
+            if p != p:  # NaN check
+                p = None
+        except (ValueError, TypeError):
+            p = None
+        if p is not None:
+            p = max(0.0, min(100.0, p))
+            if p >= PRECIPITATION_RISK_THRESHOLD:
+                precipitation_score = round(
+                    float(
+                        Decimal(str(50.0 + ((p - 50.0) * 50.0 / 50.0))).quantize(
+                            Decimal("0.1"), rounding=ROUND_HALF_UP
+                        )
+                    ),
+                    1,
+                )
+            else:
+                precipitation_score = (
+                    round(
+                        float(Decimal(str(p * 0.5 / 50.0)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)),
+                        1,
                     )
-                ),
-                1,
-            )
-        else:
-            precipitation_score = round(float(Decimal(str(p * 0.5 / 50)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)), 1) if p > 0 else 0.0
+                    if p > 0
+                    else 0.0
+                )
 
     return WeatherDiscomfort(
         temperature_score=temp_score,
@@ -250,6 +263,10 @@ def calculate_hourly_suitability_score(
         dominant_pollutant_risk = None
 
     # --- Weather discomfort component ---
+    # Guard against missing weather_discomfort (None)
+    if weather_discomfort is None:
+        weather_discomfort = WeatherDiscomfort()
+
     # Use the maximum discomfort score across all weather factors
     weather_discomfort_values = [
         weather_discomfort.temperature_score,
@@ -291,6 +308,16 @@ def calculate_hourly_suitability_score(
 
     # Apply activity adjustment
     suitability = 100 - weighted_sum + activity_adjustment
+
+    # Air-quality-first safety cap: favourable weather cannot offset high AQI
+    if aqi_info is not None and getattr(aqi_info, "aqi", None) is not None:
+        aqi_val = aqi_info.aqi
+        if aqi_val > 300:
+            suitability = min(suitability, 10.0)
+        elif aqi_val > 200:
+            suitability = min(suitability, 25.0)
+        elif aqi_val > 150:
+            suitability = min(suitability, 40.0)
 
     # Clip to valid range
     suitability = max(0, min(100, suitability))
