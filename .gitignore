@@ -25,6 +25,11 @@ env/
 .pytest_cache/
 *.egg-info/
 
+# Lambda build artifacts
+infrastructure/artifacts/
+.lambda_build/
+*.zip
+
 # OS & Editors
 .DS_Store
 Thumbs.db

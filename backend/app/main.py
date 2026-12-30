@@ -10,7 +10,6 @@ Connects:
 - CORS and error handling middleware
 """
 
-import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -81,6 +80,8 @@ app = create_app()
 
 
 if __name__ == "__main__":
+    import uvicorn
+
     uvicorn.run(
         "app:app",
         host="0.0.0.0",
