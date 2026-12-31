@@ -1,4 +1,4 @@
-# WinterSafe AI — Local Floci Lambda Deployment Script (Prepared for Phase 6C.5)
+﻿# WinterSafe AI â€” Local Floci Lambda Deployment Script (Prepared for Phase 6C.5)
 # Endpoint: http://localhost:4566 ONLY (never communicates with real AWS)
 
 $ErrorActionPreference = "Stop"
@@ -54,8 +54,22 @@ if ($LASTEXITCODE -ne 0 -or -not $RoleArn) {
 Write-Host "    Role ARN: $RoleArn"
 
 # Check if function already exists
-& $AwsExe --endpoint-url $Endpoint --region $Region lambda get-function --function-name $FunctionName *> $null
-$Exists = ($LASTEXITCODE -eq 0)
+Write-Host "==> Checking existing Lambda functions..."
+
+$FunctionList = & $AwsExe --endpoint-url $Endpoint --region $Region lambda list-functions --output json
+
+if ($LASTEXITCODE -ne 0) {
+    throw "Unable to list Lambda functions."
+}
+
+$FunctionData = ($FunctionList -join "`n") | ConvertFrom-Json
+
+$Exists = @(
+    $FunctionData.Functions |
+    Where-Object { $_.FunctionName -eq $FunctionName }
+).Count -gt 0
+
+Write-Host "    Existing function: $Exists"
 
 $ZipFileUri = "fileb://$ZipPath"
 
@@ -92,3 +106,4 @@ if (-not $Exists) {
 }
 
 Write-Host "==> Local Lambda deployment complete: $FunctionName"
+

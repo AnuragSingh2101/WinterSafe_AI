@@ -1,0 +1,9 @@
+flowchart TD
+    Handler["lambda_function.py<br/>(Mangum)"] --> Main["app/main.py<br/>(create_app)"]
+    Main --> LogCfg["logging_config.py<br/>(JSON stdout logger)"]
+    Main --> ReqMW["RequestLoggingMiddleware<br/>(X-Request-ID)"]
+    Main --> CorsMW["cors.py<br/>(CORSMiddleware)"]
+    Main --> ErrH["error_handler.py"]
+    Main --> Routers["API v1 Routers<br/>health | air_quality | weather<br/>analysis | recommendations | assistant"]
+    Routers --> Services["Services<br/>geocoding | air_quality | weather<br/>recommendation_engine"]
+    Services --> Models["Models/responses.py<br/>(Pydantic schemas)"]

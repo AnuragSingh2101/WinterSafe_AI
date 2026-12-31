@@ -1,0 +1,8 @@
+flowchart TD
+    In["Hourly AQ + Weather + Activity"] --> Poll["normalise_pollutant_risk()<br/>(0-100 risk vs WHO guidelines)"]
+    In --> Wx["normalise_weather_discomfort()<br/>(temp, humidity, wind, precip)"]
+    Poll --> Comb["calculate_hourly_suitability_score()<br/>(missing values never treated as 0)"]
+    Wx --> Comb
+    Comb --> Act["_get_activity_adjustment()<br/>(walking 0, cycling -3, jogging -5)"]
+    Act --> Clamp["Clamp to 0-100 & rank windows"]
+    Clamp --> Out["Ranked RecommendationWindow list<br/>(comparative planning aid only)"]

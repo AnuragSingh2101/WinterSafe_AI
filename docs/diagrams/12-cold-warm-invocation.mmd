@@ -1,0 +1,7 @@
+flowchart TD
+    subgraph Cold["Cold Invocation"]
+        C1["Request"] --> C2["Create Container"] --> C3["Start Python 3.12"] --> C4["Import FastAPI/Mangum"] --> C5["Execute lambda_handler"]
+    end
+    subgraph Warm["Warm Invocation"]
+        W1["Request"] --> W2["Reuse Container"] --> W3["Execute lambda_handler"]
+    end

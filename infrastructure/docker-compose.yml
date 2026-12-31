@@ -1,0 +1,24 @@
+# Local Floci AWS Emulator for WinterSafe AI (Phase 6C.9)
+# NOTE: Mounting /var/run/docker.sock grants the container host-level Docker control.
+# Use strictly for local development and never expose port 4566 beyond 127.0.0.1.
+
+services:
+  floci:
+    image: hectorvent/floci:2.7.0
+    container_name: wintersafe-floci
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4566:4566"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - floci-data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:4566/_floci/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  floci-data:
+    name: wintersafe-floci-data

@@ -1,0 +1,7 @@
+flowchart LR
+    Req["HTTP Request"] --> MW["RequestLoggingMiddleware<br/>(X-Request-ID, perf_counter)"]
+    MW --> App["FastAPI Route / Service"]
+    App --> Log["logging_config.py<br/>(JSON stdout, INFO)"]
+    Log --> DockerLogs["Docker Runtime Container Logs"]
+    Log -.->|"AWS: native<br/>Floci 2.7.0: empty"| CW["CloudWatch Logs<br/>/aws/lambda/wintersafe-api"]
+    Floci["Floci Infrastructure Logs"] --> DockerFloci["docker logs wintersafe-floci"]

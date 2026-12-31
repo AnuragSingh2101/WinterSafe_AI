@@ -14,8 +14,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import is_development, get_cors_origins
+from .logging_config import configure_logging, log_event
 from .middleware.cors import add_cors_middleware
 from .middleware.error_handler import setup_error_handlers
+from .middleware.request_logging import RequestLoggingMiddleware
 
 from .api.v1.health import router as health_router
 from .api.v1.air_quality import router as air_quality_router
@@ -27,6 +29,7 @@ from .api.v1.assistant import router as assistant_router
 
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
+    configure_logging()
     app = FastAPI(
         title="WinterSafe AI",
         version="0.1.0",
@@ -39,9 +42,10 @@ def create_app() -> FastAPI:
         openapi_url="/api/openapi.json",
     )
 
-    # CORS configuration
+    # CORS and request logging middleware
     origins = get_cors_origins()
     add_cors_middleware(app)  # Applies its own origins internally
+    app.add_middleware(RequestLoggingMiddleware)
 
     # Include API routers
     app.include_router(health_router, prefix="/api/v1", tags=["health"])
@@ -72,6 +76,7 @@ def create_app() -> FastAPI:
             },
         }
 
+    log_event("app_startup", message="WinterSafe AI FastAPI application initialized")
     return app
 
 

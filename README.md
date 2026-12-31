@@ -434,3 +434,14 @@ After deployment, verify:
 - Add more activity profiles (hiking, gardening, etc.)
 - Implement real-time alert integration
 - Add multi-day forecast and extended recommendation windows
+
+## Documentation
+
+- [System Architecture](docs/ARCHITECTURE.md)
+- [Deployment Architecture](docs/DEPLOYMENT_ARCHITECTURE.md)
+- [Local AWS Deployment (Floci)](docs/LOCAL_AWS_DEPLOYMENT.md)
+- [AWS Deployment Guide](docs/AWS_DEPLOYMENT.md)
+- [Theory & Technical Concepts](docs/THEORY_AND_CONCEPTS.md)
+- [Interview Preparation Guide](docs/INTERVIEW_PREPARATION.md)
+- [Quick Revision Guide](docs/QUICK_REVISION.md)
+- [Mermaid Architecture Diagrams](docs/diagrams/)

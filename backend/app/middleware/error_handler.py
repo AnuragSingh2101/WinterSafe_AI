@@ -4,8 +4,6 @@ Structured error handling and logging middleware for WinterSafe AI.
 Provides consistent error responses and structured logging for the API.
 """
 
-import logging
-import sys
 import traceback
 from typing import Any
 
@@ -14,22 +12,10 @@ from fastapi.responses import JSONResponse
 from fastapi.exceptions import HTTPException as FastAPIHTTPException
 
 from ..config import is_development
+from ..logging_config import get_logger
 
-# Configure structured logger
-logger = logging.getLogger("wintersafe")
-logger.setLevel(logging.INFO)
-
-# Console handler with structured format
-handler = logging.StreamHandler(sys.stdout)
-handler.setLevel(logging.INFO)
-
-# Format: timestamp | level | component | message
-formatter = logging.Formatter(
-    "%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-    datefmt="%Y-%m-%dT%H:%M:%S%z",
-)
-handler.setFormatter(formatter)
-logger.addHandler(handler)
+# Reuse centralized idempotent logger (avoids duplicate handlers on warm Lambda invocations)
+logger = get_logger()
 
 
 class WinterSafeError(Exception):

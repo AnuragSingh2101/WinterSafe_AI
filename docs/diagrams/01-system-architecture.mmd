@@ -1,0 +1,13 @@
+flowchart LR
+    User["User Browser"] --> FE["React + Vite Frontend<br/>localhost:5173"]
+    FE -->|"VITE_API_BASE (HTTP/CORS)"| URL["Lambda Function URL<br/>localhost:4566"]
+    subgraph Docker["Docker Desktop / Floci 2.7.0"]
+        URL --> Lambda["AWS Lambda Emulator<br/>wintersafe-api (Python 3.12)"]
+        Lambda --> Mangum["Mangum ASGI Adapter"]
+        Mangum --> FastAPI["FastAPI App<br/>RequestLogging + CORS"]
+        FastAPI --> Services["Services & Recommendation Engine"]
+        IAM["IAM Role<br/>WinterSafeLambdaRole"] -.-> Lambda
+        Lambda -.-> CW["CloudWatch Logs Emulator<br/>/aws/lambda/wintersafe-api"]
+    end
+    Services -->|"HTTPS"| OpenMeteo["Open-Meteo APIs<br/>(Geocoding, AQ, Weather)"]
+    Services -->|"HTTPS (optional)"| Gemini["Google Gemini REST API"]

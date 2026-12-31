@@ -54,3 +54,56 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\infrastructure\scripts\tes
 - Do not stop or remove the `wintersafe-floci` container.
 - Temporary build containers are automatically removed by `package-lambda-docker.ps1`.
 - To force a clean rebuild, re-run `package-lambda-docker.ps1`.
+
+## 4. Frontend Integration (Phase 6C.7)
+
+The frontend uses `VITE_API_BASE` via `frontend/src/config/api.js` (normalized to strip trailing slashes and avoid duplicate `/api/v1` prefixes).
+
+### Local Floci Lambda Mode (`frontend/.env.local`, excluded from Git)
+
+```env
+VITE_API_BASE=http://<function-url-id>.lambda-url.us-east-1.localhost:4566
+```
+
+To retrieve the current Function URL from Floci:
+
+```powershell
+$env:AWS_ACCESS_KEY_ID="test"; $env:AWS_SECRET_ACCESS_KEY="test"; $env:AWS_DEFAULT_REGION="us-east-1"
+aws --endpoint-url http://localhost:4566 lambda get-function-url-config --function-name wintersafe-api --query FunctionUrl --output text
+```
+
+### Local FastAPI Mode (Uvicorn)
+
+```env
+VITE_API_BASE=http://localhost:8000
+```
+
+### Start Frontend Dev Server
+
+```powershell
+npm --prefix frontend run dev
+```
+
+Open `http://localhost:5173`. Ensure the backend `CORS_ORIGINS` includes `http://localhost:5173`.
+Never place `GEMINI_API_KEY` or other backend secrets in `VITE_` variables.
+
+## 5. Observability & CloudWatch Logging (Phase 6C.8)
+
+- **Structured Logging**: `backend/app/logging_config.py` configures the shared `wintersafe` logger at `INFO` level to `stdout` idempotently (no duplicate handlers on warm Lambda invocations). In production, logs are emitted as single-line JSON with `timestamp`, `level`, `service`, `environment`, `event`, `request_id`, `method`, `path`, `status_code`, and `duration_ms`.
+- **Request Tracking**: `backend/app/middleware/request_logging.py` assigns or propagates `X-Request-ID`, exposes it via CORS, and logs `request_completed` / `request_failed` with monotonic `duration_ms`.
+- **Floci 2.7.0 CloudWatch Limitation**: While the log group `/aws/lambda/wintersafe-api` and log streams are created, Floci 2.7.0 reports `storedBytes=0` and empty `filter-log-events` results. Do not add manual `boto3` CloudWatch publishing as a workaround; use Docker container logs locally as the diagnostic fallback.
+
+### Inspect Logs & Run Smoke Tests
+
+```powershell
+# CloudWatch Events (Floci emulator)
+$env:AWS_ACCESS_KEY_ID="test"; $env:AWS_SECRET_ACCESS_KEY="test"; $env:AWS_DEFAULT_REGION="us-east-1"
+aws --endpoint-url http://localhost:4566 logs filter-log-events --log-group-name /aws/lambda/wintersafe-api
+
+# Docker Lambda runtime container logs fallback
+docker ps --filter "ancestor=public.ecr.aws/lambda/python:3.12"
+docker logs <container-id>
+
+# Live smoke test against deployed Floci Lambda Function URL
+powershell -NoProfile -ExecutionPolicy Bypass -File .\infrastructure\scripts\smoke-test-local-api.ps1
+```

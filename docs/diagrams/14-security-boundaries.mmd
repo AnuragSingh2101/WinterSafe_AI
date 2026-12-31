@@ -1,0 +1,6 @@
+flowchart LR
+    Browser["Browser (localhost:5173)"] -->|"CORS restricted"| URL["Local Function URL<br/>(127.0.0.1:4566)"]
+    URL --> Lambda["Lambda Container"]
+    Secrets["Server-side Env Only<br/>(GEMINI_API_KEY)"] -.-> Lambda
+    Lambda -->|"HTTPS"| Ext["Open-Meteo / Gemini APIs"]
+    DockerSock["Docker Socket Mount<br/>(local dev only)"] -.-> Floci["wintersafe-floci"]

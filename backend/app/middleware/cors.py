@@ -20,4 +20,5 @@ def add_cors_middleware(app) -> None:
         allow_credentials=allow_credentials,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["X-Request-ID"],
     )

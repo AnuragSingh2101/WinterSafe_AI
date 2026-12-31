@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant U as User
+    participant R as React (Dashboard.jsx)
+    participant F as Floci Function URL
+    participant M as Mangum / FastAPI
+    participant S as Backend Service
+    participant O as Open-Meteo API
+    U->>R: Enter city & activity
+    R->>F: GET /api/v1/recommendations?city=...
+    F->>M: Lambda Function URL Event v2.0
+    M->>M: RequestLoggingMiddleware (assign X-Request-ID)
+    M->>S: Resolve city & fetch forecasts
+    S->>O: HTTPS GET (bounded timeout)
+    O-->>S: JSON forecast payload
+    S-->>M: Normalized response + suitability scores
+    M-->>F: HTTP 200 JSON + X-Request-ID + CORS
+    F-->>R: JSON response
+    R-->>U: Render dashboard charts & windows

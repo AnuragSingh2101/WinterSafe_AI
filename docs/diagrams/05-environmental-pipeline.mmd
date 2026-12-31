@@ -1,0 +1,9 @@
+flowchart LR
+    City["City Input"] --> Geo["Geocoding Service"]
+    Geo --> Coords["Lat / Lon"]
+    Coords --> AQ["Air Quality Forecast<br/>(PM2.5, PM10, NO2, CO, SO2, O3, US AQI)"]
+    Coords --> WX["Weather Forecast<br/>(Temp, Humidity, Wind, Precip)"]
+    AQ --> Align["Timestamp Alignment &<br/>Missing-Data Guard"]
+    WX --> Align
+    Align --> Score["Recommendation Engine"]
+    Score --> Resp["Dashboard JSON Response"]

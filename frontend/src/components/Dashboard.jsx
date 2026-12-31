@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { apiClient, formatApiError } from "../config/api";
 import {
   Header,
   CityMonograph,
@@ -10,7 +10,6 @@ import {
   RecommendationReasons,
 } from "./DashboardComponents";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000";
 const PRESET_CITIES = ["Delhi", "Mumbai", "Bengaluru", "Kolkata", "Jaipur"];
 
 export const Dashboard = () => {
@@ -39,11 +38,11 @@ export const Dashboard = () => {
 
     try {
       const [aqResponse, wxResponse, recResponse] = await Promise.all([
-        axios.get(`${API_BASE}/api/v1/air-quality?city=${encodeURIComponent(trimmed)}`),
-        axios.get(`${API_BASE}/api/v1/weather?city=${encodeURIComponent(trimmed)}`),
-        axios.get(
-          `${API_BASE}/api/v1/recommendations?city=${encodeURIComponent(trimmed)}&activity=${encodeURIComponent(selectedActivity)}`
-        ),
+        apiClient.get("/air-quality", { params: { city: trimmed } }),
+        apiClient.get("/weather", { params: { city: trimmed } }),
+        apiClient.get("/recommendations", {
+          params: { city: trimmed, activity: selectedActivity },
+        }),
       ]);
 
       setAqiData(aqResponse.data);
@@ -54,12 +53,7 @@ export const Dashboard = () => {
         new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       );
     } catch (err) {
-      const message =
-        err.response?.data?.error?.message ||
-        err.response?.data?.detail ||
-        err.message ||
-        "Could not fetch environmental data.";
-      setError(message);
+      setError(formatApiError(err, "Could not fetch environmental data."));
     } finally {
       setLoading(false);
     }
@@ -97,16 +91,19 @@ export const Dashboard = () => {
           }
         : null;
 
-      const res = await axios.post(`${API_BASE}/api/v1/assistant`, {
+      const res = await apiClient.post("/assistant", {
         question: trimmed,
         activity,
         context,
       });
       setAssistantReply(res.data?.answer || "No response received.");
       setAssistantProvider(res.data?.provider || "template");
-    } catch {
+    } catch (err) {
       setAssistantReply(
-        "Assistant is unavailable right now. Please confirm the backend is running."
+        formatApiError(
+          err,
+          "Assistant is unavailable right now. Please confirm the backend is running."
+        )
       );
       setAssistantProvider(null);
     } finally {

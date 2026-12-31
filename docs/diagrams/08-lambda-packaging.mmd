@@ -1,0 +1,7 @@
+flowchart LR
+    Src["backend/lambda_function.py<br/>backend/app/<br/>requirements-prod.txt"] --> Docker["Docker (linux/amd64)<br/>public.ecr.aws/lambda/python:3.12"]
+    Docker --> Pip["build-lambda.sh<br/>pip install -> /tmp/build"]
+    Pip --> Val["validate-lambda.py<br/>cleanup + zipfile + checks"]
+    Val --> Run["Subprocess Runtime Check<br/>health-event.json (no GEMINI_API_KEY)"]
+    Run --> Copy["docker cp -> Candidate ZIP"]
+    Copy --> Hash["Promote wintersafe-lambda.zip<br/>+ SHA256 checksum"]

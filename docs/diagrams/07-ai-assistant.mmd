@@ -1,0 +1,9 @@
+flowchart LR
+    Q["User Question"] --> Val["Pydantic Validation<br/>(non-empty, max 500 chars)"]
+    Val --> Ctx["Validated Environmental Context"]
+    Ctx --> Check{"GEMINI_API_KEY<br/>configured?"}
+    Check -->|"Yes"| Gem["Gemini REST API"]
+    Gem -->|"Success"| Out["Grounded AI Response"]
+    Gem -->|"Timeout / Error"| Tpl["Deterministic Template Fallback"]
+    Check -->|"No"| Tpl
+    Tpl --> Out

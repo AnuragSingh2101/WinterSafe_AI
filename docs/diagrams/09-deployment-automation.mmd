@@ -1,0 +1,12 @@
+flowchart TD
+    Start["start-local.ps1"] --> Init["init-local-infra.ps1<br/>(Docker + Floci + IAM)"]
+    Init --> Check{"Artifact valid<br/>& fresh?"}
+    Check -->|"No"| Build["package-lambda-docker.ps1"]
+    Check -->|"Yes"| Deploy["deploy-local-lambda.ps1"]
+    Build --> Deploy
+    Deploy --> Url["configure-local-url.ps1<br/>(URL + DNS check)"]
+    Url --> Sync["Update frontend/.env.local<br/>(VITE_API_BASE)"]
+    Sync --> Smoke{"RunSmokeTests?"}
+    Smoke -->|"Yes"| Test["smoke-test-local-api.ps1"]
+    Smoke -->|"No"| FE["npm run dev (localhost:5173)"]
+    Test --> FE

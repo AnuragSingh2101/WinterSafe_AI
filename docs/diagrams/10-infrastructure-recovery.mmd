@@ -1,0 +1,8 @@
+flowchart LR
+    Restart["Docker / Floci Restart"] --> Check["init-local-infra.ps1<br/>(detect state)"]
+    Check --> Role["Restore WinterSafeLambdaRole<br/>if missing"]
+    Role --> Art["Verify Artifact SHA256"]
+    Art --> Lambda["Redeploy wintersafe-api<br/>if missing/stale"]
+    Lambda --> Url["Recover Function URL<br/>& verify DNS"]
+    Url --> Env["Sync frontend/.env.local"]
+    Env --> Health["Verify /api/v1/health"]

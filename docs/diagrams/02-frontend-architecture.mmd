@@ -1,0 +1,12 @@
+flowchart TD
+    App["App.jsx"] --> Dash["Dashboard.jsx"]
+    Dash --> Header["Header"]
+    Dash --> CityMono["CityMonograph"]
+    Dash --> Ledger["PollutantLedger"]
+    Dash --> Chart["PollutionForecastChart (Recharts)"]
+    Dash --> ActSel["ActivitySelector"]
+    Dash --> RecSec["RecommendationSection"]
+    Dash --> RecReason["RecommendationReasons"]
+    Dash --> Asst["AI Assistant Panel"]
+    Dash --> ApiClient["src/config/api.js<br/>(axios + timeout + error formatter)"]
+    ApiClient --> Backend["Lambda Function URL / FastAPI"]

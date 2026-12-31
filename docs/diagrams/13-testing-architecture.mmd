@@ -1,0 +1,6 @@
+flowchart LR
+    Unit["Unit Tests (pytest)<br/>mocked Open-Meteo"] --> Int["API & Observability Tests<br/>(TestClient)"]
+    Int --> Handler["Lambda Handler Tests<br/>(v2.0 event)"]
+    Handler --> DockerVal["Docker Runtime Verification<br/>(validate-lambda.py)"]
+    DockerVal --> Smoke["Live Smoke Tests<br/>(smoke-test-local-api.ps1)"]
+    Smoke --> FE["Frontend Build (vite build)<br/>+ Manual UI Check"]
