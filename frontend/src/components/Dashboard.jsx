@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { apiClient, formatApiError } from "../config/api";
 import {
   Header,
@@ -22,6 +22,7 @@ export const Dashboard = () => {
   const [weatherData, setWeatherData] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
   const [lastUpdated, setLastUpdated] = useState(null);
+  const fetchControllerRef = useRef(null);
 
   const [question, setQuestion] = useState("");
   const [assistantLoading, setAssistantLoading] = useState(false);
@@ -32,18 +33,33 @@ export const Dashboard = () => {
     const trimmed = cityName.trim();
     if (!trimmed) return;
 
+    if (fetchControllerRef.current) {
+      fetchControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    fetchControllerRef.current = controller;
+
     setLoading(true);
     setError(null);
     setCity(trimmed);
 
     try {
       const [aqResponse, wxResponse, recResponse] = await Promise.all([
-        apiClient.get("/air-quality", { params: { city: trimmed } }),
-        apiClient.get("/weather", { params: { city: trimmed } }),
+        apiClient.get("/air-quality", {
+          params: { city: trimmed },
+          signal: controller.signal,
+        }),
+        apiClient.get("/weather", {
+          params: { city: trimmed },
+          signal: controller.signal,
+        }),
         apiClient.get("/recommendations", {
           params: { city: trimmed, activity: selectedActivity },
+          signal: controller.signal,
         }),
       ]);
+
+      if (controller.signal.aborted) return;
 
       setAqiData(aqResponse.data);
       setWeatherData(wxResponse.data);
@@ -53,9 +69,12 @@ export const Dashboard = () => {
         new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       );
     } catch (err) {
+      if (err.code === "ERR_CANCELED" || controller.signal.aborted) return;
       setError(formatApiError(err, "Could not fetch environmental data."));
     } finally {
-      setLoading(false);
+      if (fetchControllerRef.current === controller) {
+        setLoading(false);
+      }
     }
   };
 
