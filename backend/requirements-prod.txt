@@ -3,7 +3,7 @@
 # Excludes test/dev tools (pytest, pytest-asyncio, pip-audit)
 # uvicorn excluded: only needed for local development via `if __name__ == "__main__"` block
 
-fastapi==0.109.0
+fastapi==0.170.9
 httpx==0.27.0
-python-dotenv==1.0.1
+python-dotenv==1.2.5
 mangum==0.17.0

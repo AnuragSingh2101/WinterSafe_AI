@@ -57,7 +57,7 @@ def configure_logging() -> logging.Logger:
     """
     logger = logging.getLogger(LOGGER_NAME)
     logger.setLevel(logging.INFO)
-    logger.propagate = False
+    logger.propagate = is_development()
 
     if not logger.handlers:
         handler = logging.StreamHandler(sys.stdout)

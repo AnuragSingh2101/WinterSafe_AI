@@ -12,13 +12,15 @@ from app.main import app
 
 def test_configure_logging_no_duplicate_handlers():
     """Calling configure_logging repeatedly must not add duplicate handlers."""
+    from app.config import is_development
+
     logger = configure_logging()
     initial_count = len(logger.handlers)
     configure_logging()
     configure_logging()
     assert len(logger.handlers) == initial_count
     assert logger.level == logging.INFO
-    assert logger.propagate is False
+    assert logger.propagate is is_development()
 
 
 def test_json_log_formatter_emits_safe_fields():
