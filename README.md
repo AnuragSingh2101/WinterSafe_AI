@@ -85,6 +85,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\infrastructure\scripts\smo
 powershell -NoProfile -ExecutionPolicy Bypass -File .\infrastructure\scripts\benchmark-local-api.ps1
 ```
 
+## Vercel Deployment
+
+The WinterSafe AI application can be deployed to two separate Vercel Hobby projects:
+
+- **Frontend**: React + Vite on Vercel
+- **Backend**: FastAPI using Vercel's native Python runtime
+
+See [docs/VERCEL_DEPLOYMENT.md](docs/VERCEL_DEPLOYMENT.md) for complete configuration details.
+
+Key points:
+- Backend `requirements-prod.txt` excludes `uvicorn` (only needed for local dev)
+- `uvicorn` has been removed from `pyproject.toml` core dependencies
+- CORS must be configured with the frontend URL in `CORS_ORIGINS`
+- `X-Request-ID` header is propagated and exposed
+- Frontend uses `VITE_API_BASE` environment variable to reach the backend
+
+For local development, set `VITE_API_BASE=http://localhost:8000` in `frontend/.env.local` and run `uvicorn app.main:app --reload` inside `backend/`.
+
 ## Documentation Navigation
 
 | Document | Purpose |
