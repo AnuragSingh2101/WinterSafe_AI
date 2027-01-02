@@ -1,28 +1,4 @@
 {
-  "framework": "fastapi",
-  "frameworks": {
-    "fastapi": true
-  },
-  "functions": {
-    "backend/app/main.py": {
-      "runtime": "python3.12"
-    }
-  },
-  "routes": [
-    {
-      "source": "/(.*)",
-      "dest": "/api/v1/$1"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/api/v1/(.*)",
-      "headers": [
-        {
-          "key": "X-Request-ID",
-          "value": "%req.headers.x-request-id"
-        }
-      ]
-    }
-  ]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi"
 }
