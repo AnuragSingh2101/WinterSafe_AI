@@ -1,3 +1,11 @@
+## Live Deployment
+
+- [Live Application](https://wintersafe-dashboard.vercel.app/)
+- [Backend API](https://winter-safe-ai.vercel.app/)
+- [Swagger API Documentation](https://winter-safe-ai.vercel.app/api/docs)
+- [Backend Health Check](https://winter-safe-ai.vercel.app/api/v1/health)
+
+
 # WinterSafe AI
 
 > Winter Environmental Intelligence and Outdoor Activity Recommendation Platform — combining hourly air-quality and weather forecasts, deterministic suitability scoring, an optional Gemini AI assistant with template fallback, and locally emulated AWS Lambda infrastructure.
